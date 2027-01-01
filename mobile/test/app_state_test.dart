@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scanmoney_mobile/api_client.dart';
-import 'package:scanmoney_mobile/app_state.dart';
-import 'package:scanmoney_mobile/models.dart';
+import 'package:scaneko_mobile/api_client.dart';
+import 'package:scaneko_mobile/app_state.dart';
+import 'package:scaneko_mobile/models.dart';
 
 void main() {
   group('AppState', () {

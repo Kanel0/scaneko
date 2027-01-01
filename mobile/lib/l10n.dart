@@ -1,7 +1,7 @@
 /// Traductions français / malagasy.
 class Translations {
   static const Map<String, String> fr = {
-    'appName': 'ScanMoney',
+    'appName': 'Scaneko',
     'tagline': 'Scan de numéros et retrait Mobile Money',
     // Auth
     'login': 'Se connecter',
@@ -156,7 +156,7 @@ class Translations {
     'french': 'Français',
     'malagasy': 'Malagasy',
     'about': 'À propos',
-    'aboutText': 'ScanMoney — Orange Money, Airtel Money, MVola. Version 1.0',
+    'aboutText': 'Scaneko — Orange Money, Airtel Money, MVola. Version 1.0',
     'close': 'Fermer',
     'ok': 'OK',
     'error': 'Erreur',
@@ -170,7 +170,7 @@ class Translations {
   };
 
   static const Map<String, String> mg = {
-    'appName': 'ScanMoney',
+    'appName': 'Scaneko',
     'tagline': 'Fandinihana laharana sy fangatahana Mobile Money',
     'login': 'Hiditra',
     'createAccount': 'Hanokatra kaonty',
@@ -315,7 +315,7 @@ class Translations {
     'french': 'Frantsay',
     'malagasy': 'Malagasy',
     'about': 'Momba',
-    'aboutText': 'ScanMoney — Orange Money, Airtel Money, MVola. Version 1.0',
+    'aboutText': 'Scaneko — Orange Money, Airtel Money, MVola. Version 1.0',
     'close': 'Hidio',
     'ok': 'Eny',
     'error': 'Hadisoana',

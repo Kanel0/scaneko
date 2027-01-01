@@ -1,4 +1,4 @@
-package mg.scanmoney.scanmoney_mobile
+package mg.scaneko.scaneko_mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

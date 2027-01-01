@@ -136,9 +136,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       final mime = format == 'pdf' ? 'application/pdf' : 'text/csv';
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile.fromData(bytes, mimeType: mime, name: 'scanmoney-historique-$stamp.$format')],
-          subject: '${state.t('historyTitle')} ScanMoney',
-          text: '${state.t('historyTitle')} ScanMoney',
+          files: [XFile.fromData(bytes, mimeType: mime, name: 'scaneko-historique-$stamp.$format')],
+          subject: '${state.t('historyTitle')} Scaneko',
+          text: '${state.t('historyTitle')} Scaneko',
         ),
       );
     } catch (e) {

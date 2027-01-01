@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scanmoney_mobile/l10n.dart';
+import 'package:scaneko_mobile/l10n.dart';
 
 void main() {
   test('les traductions françaises et malagasy ont les mêmes clés', () {

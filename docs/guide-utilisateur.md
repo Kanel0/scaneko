@@ -1,4 +1,4 @@
-# Guide utilisateur — ScanMoney (Français / Malagasy)
+# Guide utilisateur — Scaneko (Français / Malagasy)
 
 ## Français
 

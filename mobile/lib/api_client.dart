@@ -96,7 +96,7 @@ String _formatDate(String? iso) {
 /// Client de données hors ligne.
 /// Toutes les données sont enregistrées sur le téléphone : aucun serveur n'est appelé.
 class ApiClient {
-  static const _prefsKey = 'scanmoney_db_v1';
+  static const _prefsKey = 'scaneko_db_v1';
 
   final String baseUrl;
   String? accessToken;
@@ -532,7 +532,7 @@ class ApiClient {
         build: (ctx) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('ScanMoney', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+            pw.Text('Scaneko', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 4),
             pw.Text('Reçu de retrait Mobile Money'),
             pw.Divider(),
@@ -604,7 +604,7 @@ class ApiClient {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         build: (ctx) => [
-          pw.Text('ScanMoney — Historique', style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+          pw.Text('Scaneko — Historique', style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 8),
           pw.TableHelper.fromTextArray(
             headers: ['Référence', 'Date', 'Téléphone', 'Opérateur', 'Montant', 'Total', 'Statut'],

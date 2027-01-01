@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Couleurs du logo ScanMoney.
+/// Couleurs du logo Scaneko.
 const Color appNavy = Color(0xFF101F2F);
 const Color appGreen = Color(0xFF2ECC40);
 

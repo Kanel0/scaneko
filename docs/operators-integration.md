@@ -6,7 +6,7 @@ Le dépôt ne contient plus de serveur `backend/`. L'application mobile
 (`mobile/`) fonctionne entièrement en local :
 
 - `mobile/lib/api_client.dart` simule les opérations à partir d'une base JSON
-  stockée dans `SharedPreferences` (clé `scanmoney_db_v1`).
+  stockée dans `SharedPreferences` (clé `scaneko_db_v1`).
 - `flutter_secure_storage` conserve l'identité de l'appareil et le profil.
 - `mobile/lib/app_state.dart` gère la session locale, la langue et le
   verrouillage après 2 minutes d'inactivité.

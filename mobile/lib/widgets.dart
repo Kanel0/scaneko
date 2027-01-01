@@ -285,7 +285,7 @@ class _LoadingPageState extends State<LoadingPage> with TickerProviderStateMixin
               ),
               const SizedBox(height: 20),
               const Text(
-                'ScanMoney',
+                'Scaneko',
                 style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),

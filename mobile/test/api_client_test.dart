@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:scanmoney_mobile/api_client.dart';
+import 'package:scaneko_mobile/api_client.dart';
 
 Matcher throwsApiError(String code) => throwsA(
       isA<ApiException>().having((e) => e.code, 'code', code),
@@ -400,7 +400,7 @@ void main() {
   group('détail, annulation et USSD', () {
     setUp(() {
       SharedPreferences.setMockInitialValues({
-        'scanmoney_db_v1': jsonEncode({
+        'scaneko_db_v1': jsonEncode({
           'transactions': [
             seedTx('pending-1', status: 'pending'),
             seedTx('success-1', status: 'success'),
@@ -486,7 +486,7 @@ void main() {
 
     test('trie les notifications par date décroissante', () async {
       SharedPreferences.setMockInitialValues({
-        'scanmoney_db_v1': jsonEncode({
+        'scaneko_db_v1': jsonEncode({
           'notifications': [
             {
               'id': 'n1',

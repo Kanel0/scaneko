@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scanmoney_mobile/models.dart';
+import 'package:scaneko_mobile/models.dart';
 
 void main() {
   test('AppUser sérialise et désérialise', () {

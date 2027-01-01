@@ -18,19 +18,19 @@ void main() {
   runApp(
     ChangeNotifierProvider<AppState>.value(
       value: state,
-      child: const ScanMoneyApp(),
+      child: const ScanekoApp(),
     ),
   );
 }
 
-class ScanMoneyApp extends StatefulWidget {
-  const ScanMoneyApp({super.key});
+class ScanekoApp extends StatefulWidget {
+  const ScanekoApp({super.key});
 
   @override
-  State<ScanMoneyApp> createState() => _ScanMoneyAppState();
+  State<ScanekoApp> createState() => _ScanekoAppState();
 }
 
-class _ScanMoneyAppState extends State<ScanMoneyApp> {
+class _ScanekoAppState extends State<ScanekoApp> {
   bool _minSplashElapsed = false;
   Timer? _splashTimer;
 
@@ -62,7 +62,7 @@ class _ScanMoneyAppState extends State<ScanMoneyApp> {
                 ? const _BiometricLockScreen(key: ValueKey('locked'))
                 : const HomeScreen(key: ValueKey('home'));
     return MaterialApp(
-      title: 'ScanMoney',
+      title: 'Scaneko',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       builder: (ctx, child) {

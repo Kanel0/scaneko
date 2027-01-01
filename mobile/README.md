@@ -1,4 +1,4 @@
-# ScanMoney Mobile (Flutter)
+# Scaneko Mobile (Flutter)
 
 Application Flutter de scan de numéros et de cartes de recharge, avec simulation
 locale de retraits Mobile Money (Orange Money, Airtel Money, MVola — Madagascar).
