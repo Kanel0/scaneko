@@ -1,26 +1,26 @@
-# ScanMoney (scaneko)
+# Scaneko
 
 Application mobile Flutter de scan de numéros et de cartes de recharge, avec simulation
-locale de retraits Mobile Money à Madagascar (Orange Money, Airtel Money, MVola).
+locale de retraits Mobile Money à Madagascar (Orange Money, Airtel Money, MVola), et site
+web public pour télécharger l'application Android.
 
 L'application mobile fonctionne **100 % hors ligne** : aucune API ni base de données
 serveur n'est nécessaire. Toutes les données (profil, transactions, favoris,
 notifications) sont stockées sur le téléphone.
 
-> Le dossier `backend/` a été retiré du dépôt. L'application mobile n'appelle plus
-> aucun serveur. Le back-office `admin/` est conservé, mais il dépend d'une API
-> d'administration externe non fournie dans ce dépôt (voir `docs/operators-integration.md`).
+> Le dossier `backend/` a été retiré du dépôt et le back-office `admin/` a été remplacé
+> par le site `site/` dédié au téléchargement de l'application mobile Scaneko.
 
 ## Structure du dépôt
 
 ```
 .
 ├── mobile/                  Application Flutter (Android en priorité, web partiel)
-├── admin/                   Back-office React + Vite (nécessite une API externe)
+├── site/                    Site public Scaneko (React + Vite) de téléchargement de l'APK
 ├── docs/
 │   ├── guide-utilisateur.md Guide utilisateur FR / Malagasy
 │   └── operators-integration.md Fonctionnement hors ligne et intégration opérateurs
-├── .github/workflows/       CI (tests) et CD (build des livrables)
+├── .github/workflows/       CI, CD (releases) et déploiement du site sur GitHub Pages
 ├── docker-compose.yml       Base PostgreSQL historique, non requise par l'app mobile
 └── logo.jpeg
 ```
@@ -79,19 +79,24 @@ Aucun backend, aucune migration de base de données et aucune variable
 d'environnement ne sont nécessaires. Sur le web, l'OCR, les contacts et la
 composition USSD ne sont pas disponibles ; la saisie manuelle reste utilisable.
 
-## Back-office admin
+## Site web Scaneko (téléchargement de l'app mobile)
 
 ```bash
-cd admin
+cd site
 npm ci
 npm run dev
 ```
 
-Le back-office expose les écrans Tableau de bord, Transactions, Utilisateurs,
-Plafonds & frais, Alertes fraude, Rapprochement et Journal d'audit. Il appelle
-les routes `/api/auth/*` et `/api/admin/*` ; configurez `VITE_API_URL` si l'API
-n'est pas servie sur la même origine. Aucun serveur n'étant inclus dans ce
-dépôt, l'interface ne peut pas fonctionner seule.
+Le site présente les fonctionnalités de Scaneko et permet de télécharger
+l'application Android (fichier `scaneko.apk`). Il ne dépend d'aucune API.
+Le bouton de téléchargement cible par défaut `./scaneko.apk` (l'APK est copié
+à côté du site lors du déploiement), avec un lien de secours vers les releases
+GitHub. L'URL peut être surchargée avec la variable de build `VITE_APK_URL`.
+
+Le déploiement sur GitHub Pages est automatique sur `push` vers `main` via
+`.github/workflows/pages.yml` (activer GitHub Pages avec la source
+« GitHub Actions » dans les paramètres du dépôt). L'APK release y est construit
+et publié avec le site.
 
 ## Tests
 
@@ -101,8 +106,8 @@ cd mobile
 flutter analyze
 flutter test
 
-# Admin : tests unitaires Vitest (utils, client API et session)
-cd admin
+# Site Scaneko : tests unitaires Vitest (configuration et liens de téléchargement)
+cd site
 npm test
 ```
 
@@ -115,12 +120,15 @@ les favoris et les notifications.
 
 - `.github/workflows/ci.yml` : déclenché sur `push` vers `main` et sur les
   pull requests. Lance `flutter analyze`, `flutter test --coverage` (mobile)
-  puis `npm test` et `npm run build` (admin), et publie les artefacts de
-  couverture et le build admin.
+  puis `npm test` et `npm run build` (site), et publie les artefacts de
+  couverture et le build du site.
 - `.github/workflows/cd.yml` : déclenché sur un tag `v*` ou manuellement.
-  Construit l'APK Android release et le back-office, puis publie une release
-  GitHub avec l'APK et `scanmoney-admin-dist.tar.gz` (ou des artefacts en
+  Construit l'APK Android release et le site Scaneko, puis publie une release
+  GitHub avec l'APK et `scaneko-site-dist.tar.gz` (ou des artefacts en
   déclenchement manuel).
+- `.github/workflows/pages.yml` : construit l'APK et le site sur `push` vers
+  `main`, copie l'APK en `scaneko.apk` dans le site et déploie le tout sur
+  GitHub Pages.
 
 ## Documentation
 

@@ -42,12 +42,12 @@ jobs:
           path: mobile/coverage/lcov.info
           if-no-files-found: warn
 
-  admin:
-    name: Admin React (tests + build)
+  site:
+    name: Site Scaneko (tests + build)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: admin
+        working-directory: site
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
@@ -57,7 +57,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: admin/package-lock.json
+          cache-dependency-path: site/package-lock.json
 
       - name: Installer les dépendances
         run: npm ci
@@ -65,12 +65,12 @@ jobs:
       - name: Lancer les tests unitaires
         run: npm test
 
-      - name: Construire le back-office
+      - name: Construire le site
         run: npm run build
 
-      - name: Publier le build admin
+      - name: Publier le build du site
         uses: actions/upload-artifact@v4
         with:
-          name: admin-dist
-          path: admin/dist
+          name: scaneko-site-dist
+          path: site/dist
           if-no-files-found: error

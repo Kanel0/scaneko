@@ -15,9 +15,9 @@ Le dépôt ne contient plus de serveur `backend/`. L'application mobile
 - Aucun appel HTTP n'est effectué : le champ `baseUrl` de `ApiClient` est
   conservé par compatibilité mais n'est pas utilisé.
 
-Le back-office `admin/` (React + Vite) reste un frontend indépendant qui appelle
-`/api/auth/*` et `/api/admin/*`. Il nécessite une API d'administration externe
-(non incluse dans ce dépôt), configurable via `VITE_API_URL`.
+Le dossier `site/` (React + Vite) est le site public Scaneko de présentation et
+de téléchargement de l'application Android (`scaneko.apk`). Il ne dépend d'aucune
+API. Le back-office `admin/` a été retiré du dépôt.
 
 ## 2. Opérateurs et préfixes
 
@@ -110,14 +110,11 @@ implémentation exposant les mêmes méthodes). Points d'attention :
   journal d'audit côté serveur.
 - Prévoir des tests de bout en bout en sandbox pour chaque opérateur.
 
-Si une API d'administration est réintroduite, elle devra implémenter les routes
-attendues par `admin/src` :
+Un éventuel back-office d'administration serait à recréer séparément ; il n'est
+plus inclus dans ce dépôt.
 
-- `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/me`
-- `/api/admin/dashboard`, `/api/admin/transactions`, `/api/admin/users`,
-  `/api/admin/operators`, `/api/admin/fees`, `/api/admin/limits`,
-  `/api/admin/fraud-alerts`, `/api/admin/reconciliation/*`,
-  `/api/admin/audit`
+Le site public `site/` télécharge l'APK depuis `./scaneko.apk` (copié lors du
+déploiement GitHub Pages) ou depuis l'URL définie par `VITE_APK_URL`.
 
 Ne jamais committer de fichiers `.env` contenant des secrets (ils sont ignorés
 par `.gitignore`).
