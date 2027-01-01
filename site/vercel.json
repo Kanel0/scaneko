@@ -1,0 +1,13 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/scaneko.apk",
+      "destination": "https://github.com/Kanel0/scaneko/releases/latest/download/app-release.apk",
+      "permanent": false
+    }
+  ]
+}

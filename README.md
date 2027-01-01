@@ -98,6 +98,27 @@ Le déploiement sur GitHub Pages est automatique sur `push` vers `main` via
 « GitHub Actions » dans les paramètres du dépôt). L'APK release y est construit
 et publié avec le site.
 
+### Déploiement sur Vercel
+
+Le projet Vercel doit utiliser le dossier `site/` comme racine :
+
+- **Root Directory** : `site` (remplacer l'ancien `admin` dans
+  Project Settings → Build & Deployment → Root Directory)
+- **Framework Preset** : Vite
+- **Install Command** : `npm ci`
+- **Build Command** : `npm run build`
+- **Output Directory** : `dist`
+
+Ces réglages sont aussi décrits dans `site/vercel.json`, qui redirige
+`/scaneko.apk` vers l'APK de la dernière release GitHub.
+
+Pour le nom de domaine :
+
+- Dans Project Settings → General → **Project Name**, mettre `scaneko` pour
+  obtenir `https://scaneko.vercel.app` (si disponible).
+- Dans Project Settings → **Domains**, ajouter le domaine personnalisé souhaité
+  et configurer les enregistrements DNS chez le registrar.
+
 ## Tests
 
 ```bash
