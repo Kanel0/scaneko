@@ -136,7 +136,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   child: ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: _favorites.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, i) {
                       final fav = _favorites[i];
                       final op = fav.operatorCode ?? state.detectOperatorCode(fav.phone);

@@ -59,10 +59,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return {
       if (_status.isNotEmpty) 'status': _status,
       if (_operatorCode.isNotEmpty) 'operatorCode': _operatorCode,
-      if (from != null) 'dateFrom': from,
-      if (to != null) 'dateTo': to,
-      if (min != null) 'minAmount': '$min',
-      if (max != null) 'maxAmount': '$max',
+      'dateFrom': ?from,
+      'dateTo': ?to,
+      'minAmount': ?min?.toString(),
+      'maxAmount': ?max?.toString(),
     };
   }
 
@@ -326,7 +326,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: ListView.separated(
                             padding: const EdgeInsets.all(16),
                             itemCount: _items.length + 1,
-                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            separatorBuilder: (_, _) => const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               if (index == _items.length) {
                                 return Padding(

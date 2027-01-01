@@ -1,72 +1,123 @@
-# Intégration des opérateurs Mobile Money
+# Fonctionnement hors ligne et intégration des opérateurs
 
-Le serveur centralise les appels vers Orange Money, Airtel Money et MVola.
-Chaque opérateur a un mode configuré en base (`operators.mode`) :
+## 1. Architecture actuelle
 
-| Mode  | Effet |
-|-------|-------|
-| `mock` | Simulateur de développement (comportement prédéfini). |
-| `ussd` | Solution de repli : génère le code USSD à composer, sans transaction exécutée. |
-| `api`  | Appel de l'API partenaire réelle (à implémenter). |
+Le dépôt ne contient plus de serveur `backend/`. L'application mobile
+(`mobile/`) fonctionne entièrement en local :
 
-Le mode se règle dans le back-office (page « Plafonds & frais ») ou avec la variable `OPERATOR_MODE`.
+- `mobile/lib/api_client.dart` simule les opérations à partir d'une base JSON
+  stockée dans `SharedPreferences` (clé `scanmoney_db_v1`).
+- `flutter_secure_storage` conserve l'identité de l'appareil et le profil.
+- `mobile/lib/app_state.dart` gère la session locale, la langue et le
+  verrouillage après 2 minutes d'inactivité.
+- `mobile/lib/phone_utils.dart` effectue la normalisation des numéros, la
+  détection des préfixes et l'analyse des QR/OCR/USSD.
+- Aucun appel HTTP n'est effectué : le champ `baseUrl` de `ApiClient` est
+  conservé par compatibilité mais n'est pas utilisé.
 
-## 1. Accès aux API
-L'accès aux API de retrait est réservé aux partenaires agréés. Il faut obtenir auprès de chaque opérateur :
-- un contrat marchand ou partenaire ;
-- des identifiants (clé d'API, secret, identifiant marchand) et l'URL sandbox puis production.
+Le back-office `admin/` (React + Vite) reste un frontend indépendant qui appelle
+`/api/auth/*` et `/api/admin/*`. Il nécessite une API d'administration externe
+(non incluse dans ce dépôt), configurable via `VITE_API_URL`.
 
-## 2. Brancher une API réelle
-L'emplacement d'intégration est `backend/src/services/operators/api.js`.
-Le serveur appelle :
+## 2. Opérateurs et préfixes
 
-```js
-adapter.initiate({ operator, reference, phone, amount })
-```
+| Code     | Service       | Préfixes  | Mode local |
+|----------|---------------|-----------|------------|
+| `orange` | Orange Money  | 32, 37    | `local`    |
+| `airtel` | Airtel Money  | 33        | `local`    |
+| `telma`  | MVola         | 34, 38    | `local`    |
 
-La fonction doit retourner :
-- `{ ok: true, providerRef, status: 'processing' }` si la demande est acceptée ;
-- `{ ok: false, failureCode, failureMessage }` si elle est refusée.
+La détection par préfixe est indicative : l'utilisateur peut corriger
+l'opérateur avant de valider.
 
-Les variables d'environnement à ajouter (exemple) dans `backend/.env` :
+## 3. Barème des frais
 
-```
-ORANGE_API_URL=
-ORANGE_CLIENT_ID=
-ORANGE_CLIENT_SECRET=
-AIRTEL_API_URL=
-AIRTEL_CLIENT_ID=
-AIRTEL_CLIENT_SECRET=
-MVOLA_API_URL=
-MVOLA_CONSUMER_KEY=
-MVOLA_CONSUMER_SECRET=
-```
+Les frais sont définis dans `_feeTiers` (`mobile/lib/api_client.dart`) :
+`[montant min, montant max, frais fixes, pourcentage]`.
 
-Ne jamais committer ces secrets.
+| Opérateur | Tranche (Ar)          | Frais fixes | Pourcentage |
+|-----------|-----------------------|-------------|-------------|
+| Orange    | 0 – 10 000            | 200         | 1,0 %       |
+| Orange    | 10 001 – 100 000      | 500         | 0,8 %       |
+| Orange    | 100 001 – 500 000     | 1 000       | 0,5 %       |
+| Orange    | 500 001 – 2 000 000   | 2 000       | 0,3 %       |
+| Airtel    | 0 – 10 000            | 150         | 1,2 %       |
+| Airtel    | 10 001 – 100 000      | 400         | 1,0 %       |
+| Airtel    | 100 001 – 500 000     | 800         | 0,6 %       |
+| Airtel    | 500 001 – 2 000 000   | 1 500       | 0,35 %      |
+| Telma     | 0 – 10 000            | 100         | 1,0 %       |
+| Telma     | 10 001 – 100 000      | 300         | 0,9 %       |
+| Telma     | 100 001 – 500 000     | 700         | 0,55 %      |
+| Telma     | 500 001 – 2 000 000   | 1 200       | 0,3 %       |
 
-## 3. Mise à jour du statut (webhook)
-Les opérateurs notifient la fin de l'opération sur :
+Le total est arrondi au centième d'Ariary supérieur (multiple de 100 Ar), avec
+un minimum de 100 Ar. Un montant hors tranches renvoie `AMOUNT_OUT_OF_RANGE`.
 
-```
-POST /api/webhooks/operators/:code
-```
+## 4. Plafonds par rôle
 
-Corps : `{ "providerRef": "...", "status": "success|failed|cancelled|processing", "failureCode": "...", "failureMessage": "..." }`
+| Rôle   | Par opération | Journalier  | Mensuel     |
+|--------|---------------|-------------|-------------|
+| client | 2 000 000 Ar  | 5 000 000 Ar | 20 000 000 Ar |
+| agent  | 5 000 000 Ar  | 20 000 000 Ar | 100 000 000 Ar |
+| admin  | 10 000 000 Ar | 50 000 000 Ar | 500 000 000 Ar |
 
-Si `OPERATOR_WEBHOOK_SECRET` est défini, l'en-tête `X-Signature` doit contenir le HMAC-SHA256 hexadécimal du corps brut.
+Les dépassements renvoient `LIMIT_EXCEEDED`. Le profil local par défaut est
+`client` (`+261340000001`, PIN `123456`).
 
-## 4. Repli USSD
-Si l'accès API n'est pas accordé, mettre l'opérateur en mode `ussd`.
-Le modèle USSD se paramètre dans le back-office (`#111*1*{local_phone}*{amount}#`).
-L'application mobile affiche le code, permet de le composer et de confirmer le résultat.
+## 5. Retraits simulés
 
-## 5. Notifications SMS et push
-Les envois sont simulés dans `backend/src/services/notifications.js` (stockage en base + journal).
-Pour la production :
-- brancher Firebase Cloud Messaging pour le push ;
-- brancher une passerelle SMS pour les messages texte et l'OTP.
+`ApiClient.createWithdrawal` :
 
-## 6. Vérifications
-- Test de bout en bout en sandbox pour les trois opérateurs.
-- Test de coupure réseau : aucune transaction en double (clé d'idempotence `Idempotency-Key`).
-- Vérifier TLS, plafonds, alertes de fraude et journal d'audit.
+1. Vérifie l'idempotence : une `idempotencyKey` déjà vue renvoie la transaction
+   existante avec `replayed: true`.
+2. Contrôle le PIN (facultatif si absent), l'opérateur, le numéro puis les
+   plafonds.
+3. Calcule les frais et génère une référence `SM-AAAAMMJJ-XXXXXX`.
+4. Détermine le statut local :
+   - deux derniers chiffres = `13` → `failed`, `INSUFFICIENT_BALANCE` ;
+   - deux derniers chiffres = `99` → `failed`, `PROVIDER_TIMEOUT` ;
+   - sinon → `success`.
+5. Enregistre la transaction, ses événements et une notification locale.
+
+Statuts possibles : `pending`, `processing`, `success`, `failed`, `cancelled`,
+`ussd_pending`.
+
+## 6. Fonctions exposées par le client local
+
+Les écrans mobiles utilisent l'interface publique de `ApiClient` :
+
+- Authentification/profil : `login`, `me`, `patchMe`, `changePin`,
+  `biometricApproval`, `logout`.
+- Opérateurs : `getOperators`, `detectOperator`.
+- Retraits : `quote`, `createWithdrawal`, `listTransactions`, `getTransaction`,
+  `cancelTransaction`, `confirmUssd`.
+- Documents : `receiptPdf`, `exportHistory` (`csv` ou `pdf`).
+- Favoris et notifications : `getFavorites`, `addFavorite`, `deleteFavorite`,
+  `getNotifications`.
+
+## 7. Brancher une API réelle plus tard
+
+L'emplacement à adapter est `mobile/lib/api_client.dart` (ou une nouvelle
+implémentation exposant les mêmes méthodes). Points d'attention :
+
+- Ne jamais stocker de secrets (clés API, jetons opérateurs) dans l'application
+  mobile ; passer par un serveur intermédiaire pour les API partenaires.
+- Utiliser TLS et vérifier les certificats.
+- Conserver l'idempotence (`idempotencyKey`) pour éviter les doubles retraits.
+- Gérer les webhooks de statut côté serveur avec vérification de signature
+  (HMAC-SHA256) et journaliser les événements.
+- Maintenir les plafonds, le barème de frais, les alertes de fraude et le
+  journal d'audit côté serveur.
+- Prévoir des tests de bout en bout en sandbox pour chaque opérateur.
+
+Si une API d'administration est réintroduite, elle devra implémenter les routes
+attendues par `admin/src` :
+
+- `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/me`
+- `/api/admin/dashboard`, `/api/admin/transactions`, `/api/admin/users`,
+  `/api/admin/operators`, `/api/admin/fees`, `/api/admin/limits`,
+  `/api/admin/fraud-alerts`, `/api/admin/reconciliation/*`,
+  `/api/admin/audit`
+
+Ne jamais committer de fichiers `.env` contenant des secrets (ils sont ignorés
+par `.gitignore`).

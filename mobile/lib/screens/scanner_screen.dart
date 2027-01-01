@@ -412,7 +412,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     child: ListView.separated(
                       controller: scrollController,
                       itemCount: entries.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (_, i) {
                         final e = entries[i];
                         return ListTile(

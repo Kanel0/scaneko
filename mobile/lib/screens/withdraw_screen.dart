@@ -93,9 +93,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       setState(() => _error = state.t('computeFees'));
       return;
     }
-    if (_idempotencyKey == null) {
-      _idempotencyKey = const Uuid().v4();
-    }
+    _idempotencyKey ??= const Uuid().v4();
     final user = state.user;
     final canBiometric = (user?.biometricEnabled ?? false) && await BiometricService.isAvailable();
 
