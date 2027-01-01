@@ -109,8 +109,9 @@ Le projet Vercel doit utiliser le dossier `site/` comme racine :
 - **Build Command** : `npm run build`
 - **Output Directory** : `dist`
 
-Ces réglages sont aussi décrits dans `site/vercel.json`, qui redirige
-`/scaneko.apk` vers l'APK de la dernière release GitHub.
+Ces réglages sont aussi décrits dans `site/vercel.json`. Un APK Android arm64
+est publié dans `site/public/scaneko.apk` (et reconstruit/copié par les workflows
+lors des déploiements).
 
 Pour le nom de domaine :
 
