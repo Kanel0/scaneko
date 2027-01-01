@@ -1,0 +1,15 @@
+# Secrets (ne jamais publier)
+.env
+.env.*
+!.env.example
+
+# Dépendances
+node_modules/
+
+# Sorties de build
+dist/
+build/
+.dart_tool/
+
+# Système
+.DS_Store

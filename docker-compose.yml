@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: scanmoney-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scanmoney
+      POSTGRES_PASSWORD: scanmoney
+      POSTGRES_DB: scanmoney
+    ports:
+      - "5433:5432"
+    volumes:
+      - scanmoney_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scanmoney -d scanmoney"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  scanmoney_pgdata:
